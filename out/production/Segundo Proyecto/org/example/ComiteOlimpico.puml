@@ -1,0 +1,98 @@
+@startuml
+
+' Clases principales
+class Atleta {
+  - id: int
+  - nombre: String
+  - edad: int
+  - deporte: String
+  - pais: String
+  - estado: boolean
+  + actualizarDatos()
+}
+
+class SesionEntrenamiento {
+  - id: int
+  - fecha: Date
+  - duracion: double
+  - tipo: String
+  - ubicacion: String
+  - marca: double
+  + registrarSesion()
+  + mostrarSesion()
+}
+
+class AtletaDAO {
+  + guardar(atleta: Atleta)
+  + buscarPorId(id: int): Atleta
+  + listarTodos(): List<Atleta>
+  + actualizar(atleta: Atleta)
+  + eliminar(id: int)
+}
+
+class EntrenamientoDAO {
+  + guardar(sesion: SesionEntrenamiento)
+  + buscarPorAtleta(atletaId: int): List<SesionEntrenamiento>
+  + listarTodos(): List<SesionEntrenamiento>
+  + actualizar(sesion: SesionEntrenamiento)
+  + eliminar(id: int)
+}
+
+class ExportadorCsv {
+  + exportarSesiones(lista: List<SesionEntrenamiento>, ruta: String)
+  + exportarAtletas(lista: List<Atleta>, ruta: String)
+}
+
+class UtilidadesJson {
+  + guardarJson(obj: Object, ruta: String)
+  + leerJson(ruta: String): Object
+}
+
+class ServicioEstadisticas {
+  + promedio(lista: List<SesionEntrenamiento>): double
+  + mejorMarca(lista: List<SesionEntrenamiento>, maximizar: boolean): double
+  + ordenarPorFecha(lista: List<SesionEntrenamiento>): List<SesionEntrenamiento>
+  + promedioPorUbicacion(lista: List<SesionEntrenamiento>, ubicacion: String): double
+  + sesionesPorMes(lista: List<SesionEntrenamiento>, mes: int): List<SesionEntrenamiento>
+}
+
+class ServicioPlanilla {
+  - basePago: double
+  - bonoExtranjero: double
+  - bonoMejorMarca: double
+  + calcularSalarioMensual(atleta: Atleta, lista: List<SesionEntrenamiento>): double
+  + calcularBonoEspecial(atleta: Atleta, lista: List<SesionEntrenamiento>): double
+}
+
+class ServicioReportes {
+  + generarReporteMensual(atleta: Atleta, lista: List<SesionEntrenamiento>): String
+  + generarReporteGeneral(lista: List<Atleta>): String
+}
+
+class ValidadorDatos {
+  + validarAtleta(atleta: Atleta): boolean
+  + validarSesion(sesion: SesionEntrenamiento): boolean
+}
+
+class AplicacionCLI {
+  + main(args: String)
+  + mostrarMenu()
+  + seleccionarOpcion(opcion: int)
+  + iniciar()
+}
+
+' Relaciones
+AplicacionCLI --> AtletaDAO
+AplicacionCLI --> EntrenamientoDAO
+AplicacionCLI --> ServicioEstadisticas
+AplicacionCLI --> ServicioPlanilla
+AplicacionCLI --> ServicioReportes
+AplicacionCLI --> UtilidadesJson
+AplicacionCLI --> ExportadorCsv
+AplicacionCLI --> ValidadorDatos
+
+Atleta "1" <-- "N" SesionEntrenamiento : tiene >
+SesionEntrenamiento --> ValidadorDatos : valida >
+ServicioPlanilla --> ServicioEstadisticas : utiliza >
+
+@enduml
